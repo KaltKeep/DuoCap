@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoCap · 设置</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- 左栏：语言切换 + 刊头 + 导航 + 保存状态 -->
+    <aside class="rail">
+      <div class="lang" id="lang" role="group" aria-label="界面语言" data-i18n-aria="rail.langLabel">
+        <button type="button" data-lang="zh">中文</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+
+      <header class="masthead">
+        <p class="masthead__kicker" data-i18n="rail.kicker">离线截图工具</p>
+        <h1 class="masthead__title">DuoCap</h1>
+        <p class="masthead__sub" data-i18n-html="rail.sub">按下热键，画面落盘。<br />没有弹窗，只有一声轻响。</p>
+      </header>
+
+      <nav class="index" aria-label="设置分区" data-i18n-aria="rail.navLabel">
+        <a class="index__item" href="#sec-start"><span>01</span><span data-i18n="nav.start">启动</span></a>
+        <a class="index__item" href="#sec-hotkey"><span>02</span><span data-i18n="nav.hotkey">热键</span></a>
+        <a class="index__item" href="#sec-save"><span>03</span><span data-i18n="nav.save">保存</span></a>
+        <a class="index__item" href="#sec-sound"><span>04</span><span data-i18n="nav.sound">提示音</span></a>
+        <a class="index__item" href="#sec-log"><span>05</span><span data-i18n="nav.log">日志</span></a>
+      </nav>
+
+      <div class="rail__foot">
+        <p class="rail__hint" id="hotkeyHint">Ctrl + Alt + A 截图</p>
+        <p class="rail__version" id="version">v—</p>
+      </div>
+    </aside>
+
+    <!-- 右栏：设置内容 -->
+    <main class="content">
+
+      <!-- 全局状态条：只以页内文字呈现，不是弹窗 -->
+      <p class="notice" id="notice" hidden></p>
+      <div class="savebar" aria-live="polite">
+        <span class="savebar__dot" id="saveDot"></span>
+        <span id="saveText">已加载</span>
+      </div>
+
+      <!-- 01 启动 -->
+      <section class="section" id="sec-start">
+        <h2 class="section__title"><span class="section__num">01</span><span data-i18n="start.title">启动</span></h2>
+
+        <div class="row">
+          <div class="row__text">
+            <h3 data-i18n="start.autoStart">开机自启</h3>
+            <p data-i18n="start.autoStartDesc">登录后自动在托盘运行，不显示任何窗口。</p>
+            <p class="row__status row__status--warn" id="autoStartStatus" hidden></p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoStart" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row__text">
+            <h3 data-i18n="start.reduceMotion">减少动画</h3>
+            <p data-i18n="start.reduceMotionDesc">关闭界面过渡与托盘闪光，仅保留必要的状态变化。</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="reduceMotion" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 02 热键 -->
+      <section class="section" id="sec-hotkey">
+        <h2 class="section__title"><span class="section__num">02</span><span data-i18n="hotkey.title">截图热键</span></h2>
+
+        <div class="recorder" id="recorder" tabindex="0" role="button" aria-label="录制截图热键" data-i18n-aria="hotkey.recorderLabel">
+          <div class="keys" id="hotkeyKeys"></div>
+          <p class="recorder__tip" id="recorderTip" data-i18n="hotkey.tip">点击后按下新的组合键（F1–F24 可单独使用）</p>
+        </div>
+        <p class="row__status row__status--bad" id="hotkeyStatus" hidden></p>
+
+        <div class="actions">
+          <button class="btn" id="btnDetect" data-i18n="hotkey.detect">检测冲突</button>
+          <button class="btn btn--ghost" id="btnResetHotkey" data-i18n="hotkey.reset">恢复默认</button>
+        </div>
+        <p class="detect" id="conflictResult"></p>
+      </section>
+
+      <!-- 03 保存 -->
+      <section class="section" id="sec-save">
+        <h2 class="section__title"><span class="section__num">03</span><span data-i18n="save.title">保存</span></h2>
+
+        <div class="field">
+          <div class="field__head">
+            <h3 data-i18n="save.location">保存位置</h3>
+            <span class="field__value" id="saveDirLabel">默认目录</span>
+          </div>
+          <p class="path" id="saveDir">—</p>
+          <div class="actions">
+            <button class="btn" id="btnPickDir" data-i18n="save.pick">选择文件夹</button>
+            <button class="btn btn--ghost" id="btnDefaultDir" data-i18n="save.useDefault">使用默认目录</button>
+            <button class="btn btn--ghost" id="btnOpenDir" data-i18n="save.open">打开文件夹</button>
+          </div>
+          <p class="hint" id="saveHint"></p>
+        </div>
+
+        <div class="field">
+          <h3 data-i18n="save.format">文件格式</h3>
+          <div class="segmented" id="format">
+            <button data-value="png">PNG</button>
+            <button data-value="jpg">JPG</button>
+            <button data-value="webp">WebP</button>
+          </div>
+          <div class="slider" id="jpgQualityRow" hidden>
+            <div class="field__head"><span data-i18n="save.jpgQuality">JPG 质量</span><span class="field__value" id="jpgQualityValue">90</span></div>
+            <input type="range" id="jpgQuality" min="1" max="100" step="1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <h3 data-i18n="save.range">截图范围</h3>
+          <div class="segmented" id="range">
+            <button data-value="all" data-i18n="save.rangeAll">所有屏幕拼接</button>
+            <button data-value="cursor" data-i18n="save.rangeCursor">鼠标所在屏幕</button>
+            <button data-value="primary" data-i18n="save.rangePrimary">主屏</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <h3 data-i18n="save.naming">文件命名</h3>
+          <div class="naming">
+            <label class="input">
+              <span data-i18n="save.prefix">前缀</span>
+              <input type="text" id="prefix" maxlength="40" spellcheck="false" />
+            </label>
+            <label class="input input--wide">
+              <span data-i18n="save.template">命名规则</span>
+              <input type="text" id="template" spellcheck="false" />
+            </label>
+          </div>
+          <div class="chips">
+            <button class="chip" data-var="{prefix}" data-i18n="save.chipPrefix">自定义前缀</button>
+            <button class="chip" data-var="{date}" data-i18n="save.chipDate">日期</button>
+            <button class="chip" data-var="{time}" data-i18n="save.chipTime">时间</button>
+            <button class="chip" data-var="{ms}" data-i18n="save.chipMs">毫秒</button>
+            <button class="chip" data-var="{screen}" data-i18n="save.chipScreen">屏幕编号</button>
+          </div>
+          <p class="preview"><span data-i18n="save.preview">预览</span><code id="namePreview">—</code></p>
+        </div>
+      </section>
+
+      <!-- 04 提示音 -->
+      <section class="section" id="sec-sound">
+        <h2 class="section__title"><span class="section__num">04</span><span data-i18n="sound.title">提示音</span></h2>
+        <p class="section__lead" data-i18n="sound.lead">所有反馈都只用声音表达，不会弹出任何窗口。</p>
+
+        <div class="field">
+          <div class="field__head">
+            <h3 data-i18n="sound.success">截图成功</h3>
+            <button class="btn btn--small" data-listen="success" data-i18n="sound.listen">试听</button>
+          </div>
+          <div class="cards" id="successSound">
+            <button class="card" data-value="crisp"><b data-i18n="sound.crisp">清脆</b><i></i></button>
+            <button class="card" data-value="soft"><b data-i18n="sound.soft">柔和</b><i></i></button>
+            <button class="card" data-value="shutter"><b data-i18n="sound.shutter">相机快门</b><i></i></button>
+            <button class="card card--mute" data-value="none"><b data-i18n="sound.none">无</b><i></i></button>
+          </div>
+          <div class="slider">
+            <div class="field__head"><span data-i18n="sound.volume">音量</span><span class="field__value" id="successVolumeValue">70%</span></div>
+            <input type="range" id="successVolume" min="0" max="100" step="1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <h3 data-i18n="sound.failure">截图失败</h3>
+            <button class="btn btn--small" data-listen="failure" data-i18n="sound.listen">试听</button>
+          </div>
+          <div class="cards cards--two" id="failureSound">
+            <button class="card" data-value="low"><b data-i18n="sound.low">低沉</b><i></i></button>
+            <button class="card" data-value="double"><b data-i18n="sound.double">警示双音</b><i></i></button>
+          </div>
+          <div class="slider">
+            <div class="field__head"><span data-i18n="sound.volume">音量</span><span class="field__value" id="failureVolumeValue">80%</span></div>
+            <input type="range" id="failureVolume" min="0" max="100" step="1" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 日志 -->
+      <section class="section" id="sec-log">
+        <div class="field__head">
+          <h2 class="section__title"><span class="section__num">05</span><span data-i18n="log.title">日志</span></h2>
+          <span class="field__value" id="logCount"></span>
+        </div>
+        <p class="hint" data-i18n="log.hint">最多保留 1000 条或 30 天，到期自动清理。</p>
+        <div class="loglist" id="logList"></div>
+        <div class="actions">
+          <button class="btn" id="btnCopyDiag" data-i18n="log.copyDiag">复制诊断信息</button>
+          <button class="btn btn--ghost" id="btnRefreshLog" data-i18n="log.refresh">刷新</button>
+          <button class="btn btn--ghost" id="btnClearLog" data-i18n="log.clear">清空日志</button>
+        </div>
+        <p class="detect" id="logStatus"></p>
+      </section>
+
+    </main>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

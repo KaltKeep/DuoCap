@@ -44,6 +44,21 @@ For development, run `cargo tauri dev` from the same directory.
 
 Prebuilt binaries are not published yet.
 
+## Releasing
+
+1. Bump the version in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`.
+2. Add release notes at `docs/release-notes/vX.Y.Z.md`.
+3. Commit, then push a tag:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The `Release` workflow builds the MSI/NSIS installers on `windows-latest` and publishes a GitHub Release using that notes file. Running the workflow manually from the Actions tab only uploads the bundles as artifacts.
+
+Every push and pull request on `main` runs `cargo check` on Windows through the `CI` workflow.
+
 ## How to use
 
 1. Start DuoCap. It stays in the tray and shows no window.

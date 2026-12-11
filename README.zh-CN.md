@@ -44,6 +44,21 @@ cargo tauri build
 
 暂未发布预编译版本。
 
+## 发布流程
+
+1. 修改 `src-tauri/tauri.conf.json` 与 `src-tauri/Cargo.toml` 里的版本号。
+2. 在 `docs/release-notes/vX.Y.Z.md` 写好发布说明。
+3. 提交后推送标签：
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+`Release` 工作流会在 `windows-latest` 上构建 MSI/NSIS 安装包，并用该说明文件创建 GitHub Release。在 Actions 页面手动运行工作流时只上传构建产物，不创建 Release。
+
+`main` 分支的每次 push 与 PR 都会通过 `CI` 工作流在 Windows 上执行 `cargo check`。
+
 ## 使用方法
 
 1. 启动 DuoCap，它只驻留在托盘，不显示窗口。

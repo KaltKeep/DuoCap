@@ -1,0 +1,81 @@
+name: Release
+
+# 推送 v* 标签时构建并创建 Release；
+# 在 Actions 页面手动运行时只构建产物，不创建 Release。
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Windows bundles
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      # 项目没有 package.json，显式安装 Rust 版 CLI，供 tauri-action 与手动构建共用
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      # 发布说明放在 docs/release-notes/<tag>.md；缺失时用一句默认说明兜底
+      - name: Read release notes
+        id: notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $file = "docs/release-notes/$tag.md"
+          if (Test-Path $file) {
+            $body = Get-Content $file -Raw
+          } else {
+            $body = "DuoCap $tag"
+          }
+          "body<<RELEASE_NOTES_EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $body | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "RELEASE_NOTES_EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build and publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "DuoCap ${{ github.ref_name }}"
+          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseDraft: false
+          prerelease: false
+          tauriScript: cargo tauri
+
+      - name: Build bundles (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: src-tauri
+        run: cargo tauri build
+
+      - name: Upload bundles (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: duocap-windows
+          path: |
+            src-tauri/target/release/bundle/**
+            src-tauri/target/release/duocap.exe
+          if-no-files-found: error

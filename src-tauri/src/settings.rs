@@ -35,12 +35,22 @@ pub struct Hotkey {
     pub key: u32,
 }
 
+/// 可选的配色方案。第一个是默认值，新增配色时只需在这里追加
+pub const SKINS: [&str; 7] = ["violet", "ocean", "teal", "forest", "amber", "rose", "graphite"];
+
+/// 界面主题：跟随系统 / 日间 / 夜间
+pub const THEMES: [&str; 3] = ["system", "light", "dark"];
+
 /// 全部设置项。字段都有默认值，旧版本配置缺少字段时也能正常读取。
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     /// 界面语言：首次启动跟随系统，之后以用户的选择为准
     pub language: Lang,
+    /// 界面主题：system 跟随系统 / light 日间 / dark 夜间
+    pub theme: String,
+    /// 配色方案，取值见 `SKINS`
+    pub skin: String,
     /// 开机自启
     pub auto_start: bool,
     /// 截图热键
@@ -73,6 +83,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: Lang::default(),
+            // 首次启动跟随系统的深浅色，点过日夜图标后再固定为用户的选择
+            theme: "system".to_string(),
+            skin: SKINS[0].to_string(),
             auto_start: false,
             // 默认热键 Ctrl + Alt + A
             hotkey: Hotkey { ctrl: true, alt: true, shift: false, win: false, key: 0x41 },
@@ -102,6 +115,12 @@ impl Settings {
         }
         if !matches!(self.failure_sound.as_str(), "low" | "double") {
             self.failure_sound = "low".to_string();
+        }
+        if !THEMES.contains(&self.theme.as_str()) {
+            self.theme = "system".to_string();
+        }
+        if !SKINS.contains(&self.skin.as_str()) {
+            self.skin = SKINS[0].to_string();
         }
         // 热键必须“带修饰键”，或者是可以单独使用的 F1–F24；其余情况恢复默认，避免配置被改坏后无法截图
         let h = &self.hotkey;

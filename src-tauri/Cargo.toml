@@ -1,6 +1,6 @@
 [package]
 name = "duocap"
-version = "0.1.0"
+version = "0.2.0"
 description = "极简离线桌面截图工具（托盘常驻，全程无弹窗）"
 authors = ["vKalt"]
 edition = "2021"

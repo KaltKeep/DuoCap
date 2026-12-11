@@ -11,6 +11,19 @@
       'rail.sub': '按下热键，画面落盘。<br />没有弹窗，只有一声轻响。',
       'rail.navLabel': '设置分区',
       'rail.capture': '{key} 截图',
+      'rail.theme': '切换日间 / 夜间',
+      'rail.themeToDark': '切换到夜间模式',
+      'rail.themeToLight': '切换到日间模式',
+      'rail.skin': '配色',
+      'rail.skinLabel': '配色方案',
+      'rail.github': '在 GitHub 上查看项目',
+      'skin.violet': '紫罗兰',
+      'skin.ocean': '海蓝',
+      'skin.teal': '青碧',
+      'skin.forest': '森绿',
+      'skin.amber': '琥珀',
+      'skin.rose': '玫瑰',
+      'skin.graphite': '石墨',
       'nav.start': '启动',
       'nav.hotkey': '热键',
       'nav.save': '保存',
@@ -26,6 +39,8 @@
       'start.autoStartDesc': '登录后自动在托盘运行，不显示任何窗口。',
       'start.autoStartDisabled':
         '启动项已在任务管理器中被禁用，托盘图标显示红点。请在任务管理器的“启动”页重新启用。',
+      'start.autoStartMissing':
+        '启动项没有生效：系统中找不到自启记录。请关闭后再打开一次开机自启。',
       'start.reduceMotion': '减少动画',
       'start.reduceMotionDesc': '关闭界面过渡与托盘闪光，仅保留必要的状态变化。',
 
@@ -89,6 +104,7 @@
       'log.copyFailed': '复制失败：{err}',
 
       'error.openFolder': '无法打开文件夹：{err}',
+      'error.openUrl': '无法打开链接：{err}',
     },
     en: {
       'app.title': 'DuoCap · Settings',
@@ -97,6 +113,19 @@
       'rail.sub': 'Press a hotkey, the frame lands on disk.<br />No popups, just a soft click.',
       'rail.navLabel': 'Settings sections',
       'rail.capture': '{key} to capture',
+      'rail.theme': 'Switch day / night',
+      'rail.themeToDark': 'Switch to dark mode',
+      'rail.themeToLight': 'Switch to light mode',
+      'rail.skin': 'Palette',
+      'rail.skinLabel': 'Color palette',
+      'rail.github': 'View the project on GitHub',
+      'skin.violet': 'Violet',
+      'skin.ocean': 'Ocean',
+      'skin.teal': 'Teal',
+      'skin.forest': 'Forest',
+      'skin.amber': 'Amber',
+      'skin.rose': 'Rose',
+      'skin.graphite': 'Graphite',
       'nav.start': 'Startup',
       'nav.hotkey': 'Hotkey',
       'nav.save': 'Saving',
@@ -112,6 +141,8 @@
       'start.autoStartDesc': 'Starts in the tray after sign-in, without showing any window.',
       'start.autoStartDisabled':
         'The startup entry is disabled in Task Manager, so the tray icon shows a red dot. Re-enable it on the Startup tab of Task Manager.',
+      'start.autoStartMissing':
+        'The startup entry is not active: no record was found in the system. Turn launch at login off and on again.',
       'start.reduceMotion': 'Reduce motion',
       'start.reduceMotionDesc': 'Turns off interface transitions and the tray flash, keeping only essential state changes.',
 
@@ -175,6 +206,7 @@
       'log.copyFailed': 'Copy failed: {err}',
 
       'error.openFolder': 'Could not open the folder: {err}',
+      'error.openUrl': 'Could not open the link: {err}',
     },
   };
 

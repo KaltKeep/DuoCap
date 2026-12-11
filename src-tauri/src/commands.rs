@@ -24,6 +24,8 @@ pub struct AppState {
     pub hotkey_error: Option<String>,
     /// 系统中启动项的实际状态
     pub autostart_state: &'static str,
+    /// 系统当前是否为深色模式（主题设为“跟随系统”时使用）
+    pub system_dark: bool,
     /// 默认截图目录
     pub default_dir: String,
     pub version: String,
@@ -52,6 +54,7 @@ fn app_state(core: &Arc<Core>) -> AppState {
         settings: core.settings_snapshot(),
         hotkey_error: core.hotkey_error.lock().unwrap_or_else(|e| e.into_inner()).map(|e| e.text()),
         autostart_state: state_name(autostart::state()),
+        system_dark: system::prefers_dark(),
         default_dir: system::default_screenshots_dir().display().to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
     }
@@ -70,17 +73,20 @@ pub async fn update_settings(core: State<'_, Arc<Core>>, settings: Settings) -> 
     let settings = settings.normalized();
     let previous = core.settings_snapshot();
 
-    // 1. 落盘。失败时仍然继续应用新设置，最后把错误告知设置页
+    // 1. 落盘。失败时不中断，最后再把错误告知设置页
     let save_error = settings::save(&settings::config_path(), &settings).err().map(|e| e.to_string());
 
-    // 2. 开机自启：设置变化时写注册表；已开启时顺带刷新为当前的程序路径
-    if settings.auto_start != previous.auto_start || settings.auto_start {
-        autostart::set(settings.auto_start)
-            .map_err(|e| i18n::with_detail("写入启动项失败", "Failed to update the startup entry", e))?;
-    }
-
-    // 3. 应用到内存
+    // 2. 应用到内存。即使下面的启动项写入失败，配置与运行状态也保持一致
     *core.settings.lock().unwrap_or_else(|e| e.into_inner()) = settings.clone();
+
+    // 3. 开机自启：设置变化时写注册表；已开启时顺带刷新为当前的程序路径。
+    //    写入成功后系统里是否真正生效，由返回状态中的 autostart_state 反映到设置页提示
+    let mut autostart_error = None;
+    if settings.auto_start != previous.auto_start || settings.auto_start {
+        if let Err(e) = autostart::set(settings.auto_start) {
+            autostart_error = Some(i18n::with_detail("写入启动项失败", "Failed to update the startup entry", e));
+        }
+    }
 
     // 4. 语言变化：托盘菜单、窗口标题与后续提示都改用新语言
     if settings.language != previous.language {
@@ -104,6 +110,9 @@ pub async fn update_settings(core: State<'_, Arc<Core>>, settings: Settings) -> 
             "Settings applied, but saving the config file failed (they will be lost after a restart)",
             e,
         ));
+    }
+    if let Some(e) = autostart_error {
+        return Err(e);
     }
     Ok(app_state(&core))
 }
@@ -211,6 +220,12 @@ pub async fn open_folder(core: State<'_, Arc<Core>>, target: String) -> Result<(
         },
     };
     system::open_folder(&dir).map_err(|e| e.to_string())
+}
+
+/// 用系统默认浏览器打开网址（设置页的 GitHub 链接等）
+#[tauri::command]
+pub async fn open_url(url: String) -> Result<(), String> {
+    system::open_url(&url).map_err(|e| e.to_string())
 }
 
 /// 试听音效（使用传入的音色与音量，不影响已保存的设置）

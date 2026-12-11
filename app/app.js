@@ -6,6 +6,11 @@ const $ = (id) => document.getElementById(id);
 // 界面文案统一从 i18n.js 取
 const t = (key, vars) => window.I18N.t(key, vars);
 
+// 项目主页（左下角 GitHub 图标）
+const GITHUB_URL = 'https://github.com/KaltKeep/DuoCap';
+// 与 styles.css 中的配色块一一对应
+const SKINS = ['violet', 'ocean', 'teal', 'forest', 'amber', 'rose', 'graphite'];
+
 // 运行时状态（设置本身以 Rust 端为准，这里只是用于编辑的副本）
 const state = {
   settings: null,
@@ -13,7 +18,8 @@ const state = {
   saveTimer: null,
   noticeTimer: null,
   hotkeyError: null,
-  autoStartDisabled: false,
+  autoStartIssue: null,
+  systemDark: false,
 };
 
 /* ---------------- 小工具 ---------------- */
@@ -80,14 +86,50 @@ function notify(text, bad = false) {
   state.noticeTimer = setTimeout(() => { box.hidden = true; }, 4000);
 }
 
+/* ---------------- 主题与配色 ---------------- */
+
+// 解析实际生效的主题：设置为“跟随系统”时用 Rust 读到的系统深浅色
+function effectiveTheme(theme) {
+  if (theme === 'light' || theme === 'dark') return theme;
+  return state.systemDark ? 'dark' : 'light';
+}
+
+// 把主题与配色写到 <html> 上，并同步图标语义与配色选中状态
+function applyAppearance(theme, skin) {
+  const root = document.documentElement;
+  const mode = effectiveTheme(theme);
+  const name = SKINS.includes(skin) ? skin : SKINS[0];
+
+  root.dataset.theme = mode;
+  root.dataset.skin = name;
+
+  // 缓存一份，供 theme-boot.js 在下次启动的首帧前直接套用
+  try {
+    localStorage.setItem('duocap.theme', mode);
+    localStorage.setItem('duocap.skin', name);
+  } catch (_) {
+    // 缓存不可用时忽略，只影响启动时的防闪烁
+  }
+
+  // 图标表示“点下去会切到哪种模式”：日间显示月亮，夜间显示太阳
+  const btn = $('btnTheme');
+  const label = t(mode === 'dark' ? 'rail.themeToLight' : 'rail.themeToDark');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+
+  document.querySelectorAll('.skin').forEach((el) => {
+    el.classList.toggle('is-active', el.dataset.skin === name);
+  });
+}
+
 /* ---------------- 表单 <-> 设置 ---------------- */
 
 // 从表单收集当前设置
 function collect() {
   const s = { ...state.settings };
-  s.autoStart = $('autoStart').checked;
-  s.reduceMotion = $('reduceMotion').checked;
-  s.save_dir = s.save_dir; // 保存位置不在此处修改
+  // 注意：字段名必须与 Rust 端 Settings 一致（下划线命名），否则改动不会落盘
+  s.auto_start = $('autoStart').checked;
+  s.reduce_motion = $('reduceMotion').checked;
   s.format = segValue('format');
   s.jpg_quality = Number($('jpgQuality').value);
   s.capture_range = segValue('range');
@@ -133,6 +175,8 @@ function fill(s) {
 
   $('saveDir').textContent = s.save_dir || t('save.defaultFallback');
   $('saveDirLabel').textContent = s.save_dir ? t('save.customDir') : t('save.defaultDir');
+
+  applyAppearance(s.theme, s.skin);
 }
 
 // 选中分段按钮 / 音效卡片中的某一项
@@ -173,15 +217,21 @@ function renderStatusTexts() {
   hk.textContent = state.hotkeyError ? t('hotkey.unavailable', { err: state.hotkeyError }) : '';
 
   const as = $('autoStartStatus');
-  as.hidden = !state.autoStartDisabled;
-  if (state.autoStartDisabled) as.textContent = t('start.autoStartDisabled');
+  as.hidden = !state.autoStartIssue;
+  if (state.autoStartIssue) as.textContent = t(state.autoStartIssue);
 }
 
 // 根据后端返回的运行状态刷新页内提示
 function applyRuntime(res) {
   state.settings.default_dir = res.default_dir;
   state.hotkeyError = res.hotkey_error;
-  state.autoStartDisabled = res.settings.auto_start && res.autostart_state === 'disabled_by_user';
+  state.systemDark = res.system_dark;
+  // 开关打开但系统里没生效时，必须明确提示（注册表缺失或被任务管理器禁用）
+  state.autoStartIssue = null;
+  if (res.settings.auto_start) {
+    if (res.autostart_state === 'disabled_by_user') state.autoStartIssue = 'start.autoStartDisabled';
+    else if (res.autostart_state === 'not_registered') state.autoStartIssue = 'start.autoStartMissing';
+  }
 
   $('hotkeyHint').textContent = t('rail.capture', { key: hotkeyText(res.settings.hotkey) });
   renderKeys(res.settings.hotkey, []);
@@ -485,6 +535,37 @@ function bind() {
   document.querySelectorAll('#lang button').forEach((btn) => {
     btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
   });
+
+  // 日间 / 夜间切换：点一次就固定为用户的选择，不再跟随系统
+  $('btnTheme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    state.settings.theme = next;
+    applyAppearance(next, state.settings.skin);
+    scheduleSave();
+  });
+
+  // 配色切换
+  document.querySelectorAll('.skin').forEach((el) => {
+    el.addEventListener('click', () => {
+      state.settings.skin = el.dataset.skin;
+      applyAppearance(state.settings.theme, el.dataset.skin);
+      scheduleSave();
+    });
+  });
+
+  // 系统深浅色变化时，只有仍处于“跟随系统”才跟着变
+  const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  scheme.addEventListener('change', (e) => {
+    state.systemDark = e.matches;
+    if (state.settings && state.settings.theme === 'system') {
+      applyAppearance('system', state.settings.skin);
+    }
+  });
+
+  // GitHub 项目主页
+  $('btnGithub').addEventListener('click', () => {
+    invoke('open_url', { url: GITHUB_URL }).catch((e) => notify(t('error.openUrl', { err: e }), true));
+  });
 }
 
 async function switchLanguage(lang) {
@@ -496,6 +577,8 @@ async function switchLanguage(lang) {
   renderStatusTexts();
   renderSaveHint();
   $('saveDirLabel').textContent = state.settings.save_dir ? t('save.customDir') : t('save.defaultDir');
+  // 日夜按钮的无障碍文字也要跟着换语言
+  applyAppearance(state.settings.theme, state.settings.skin);
   loadLogs();
   await save();
 }
@@ -504,6 +587,8 @@ async function switchLanguage(lang) {
 
 async function init() {
   const res = await invoke('get_state');
+  // 系统的深浅色在刷新文字之前确定，fill() 里会据此决定“跟随系统”时的实际主题
+  state.systemDark = res.system_dark;
   // 先确定语言并刷新静态文字，避免界面短暂停留在另一种语言
   window.I18N.lang = res.settings.language;
   window.I18N.apply();

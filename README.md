@@ -8,7 +8,7 @@
 
 A minimal, offline screenshot tool for Windows. Press a hotkey and the frame lands on disk — no preview window, no popups, just a soft click.
 
-![DuoCap settings](docs/preview-en.png)
+![DuoCap settings (dark theme, Ocean palette)](docs/preview-en.png)
 
 ## What it does
 
@@ -20,8 +20,10 @@ DuoCap lives in the system tray. Press the hotkey (Ctrl + Alt + A by default) an
 - **Fallback** — if the chosen folder disappears (deleted, USB drive unplugged) or is not writable, the shot goes to `Pictures\DuoCap` and the fallback is logged with a failure sound.
 - **Sound** — crisp / soft / camera shutter / none for success, low tone / warning double beep for failure, each with its own volume.
 - **Tray** — left click opens settings. The icon flashes on success and shows a red dot when the hotkey is unavailable or the startup entry was disabled in Task Manager.
+- **Launch at login** — a per-user registry entry, no administrator rights needed. The entry is refreshed to the current executable path at every start; if it is missing or disabled in Task Manager, the settings window says so instead of failing silently.
 - **Log** — JSON Lines, at most 1000 entries or 30 days. “Copy diagnostics” produces an environment report for bug reports.
-- **Language** — Chinese / English. Follows the Windows display language on first run and can be switched in the top-right corner of the settings window; the tray menu switches with it.
+- **Look** — one-click day / night switch (follows the Windows app theme on first run, then remembers your choice) and 7 palettes: Violet, Ocean, Teal, Forest, Amber, Rose and Graphite, each with matching light and dark values. The save status, theme toggle, palette picker and the GitHub link all live in the left rail.
+- **Language** — Chinese / English. Follows the Windows display language on first run and can be switched at the top of the left rail; the tray menu switches with it.
 - **No network** — the app makes no network requests at all.
 
 ## Requirements
@@ -51,8 +53,8 @@ Prebuilt binaries are not published yet.
 3. Commit, then push a tag:
 
 ```powershell
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The `Release` workflow builds the MSI/NSIS installers on `windows-latest` and publishes a GitHub Release using that notes file. Running the workflow manually from the Actions tab only uploads the bundles as artifacts.

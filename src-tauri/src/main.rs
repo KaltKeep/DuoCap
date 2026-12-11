@@ -63,6 +63,7 @@ fn main() {
             commands::resume_hotkey,
             commands::pick_folder,
             commands::open_folder,
+            commands::open_url,
             commands::preview_sound,
             commands::get_logs,
             commands::clear_logs,

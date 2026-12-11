@@ -1,57 +1,141 @@
 /* ==========================================================
    DuoCap · 设置页样式
-   约定：所有颜色只使用 --ac- 开头的变量；深色主题跟随系统自动切换。
+   约定：所有颜色只使用 --ac- 开头的变量；
+   主题挂在 <html data-theme="light|dark">，配色挂在 <html data-skin="…">。
    ========================================================== */
 
-:root {
-  /* 纸感底色与面板 */
-  --ac-bg: #f5f2ec;
-  --ac-surface: #fffdf9;
-  --ac-surface-2: #efebe3;
-  --ac-line: #e2ddd3;
-  /* 文字 */
+/* ---------- 中性色（日间） ---------- */
+html {
   --ac-ink: #1d1b20;
   --ac-ink-2: #625e69;
   --ac-ink-3: #9b96a1;
   --ac-on-brand: #ffffff;
-  /* 品牌色 */
+  --ac-ok: #1f9d6a;
+  --ac-warn: #c95f12;
+  --ac-bad: #d93b4b;
+  --ac-shadow: rgba(26, 22, 38, 0.10);
+  --ac-shadow-lg: rgba(26, 22, 38, 0.16);
+  /* 兜底色（脚本未执行时的紫罗兰日间），配色块会覆盖它们 */
+  --ac-bg: #f5f2ec;
+  --ac-surface: #fffdf9;
+  --ac-surface-2: #efebe3;
+  --ac-line: #e2ddd3;
   --ac-brand: #6d5bff;
   --ac-brand-2: #9b5cf6;
   --ac-brand-soft: rgba(109, 91, 255, 0.10);
   --ac-brand-line: rgba(109, 91, 255, 0.38);
-  /* 状态色 */
-  --ac-ok: #1f9d6a;
-  --ac-warn: #c95f12;
-  --ac-bad: #d93b4b;
-  /* 层次 */
-  --ac-shadow: rgba(40, 30, 80, 0.10);
-  --ac-shadow-lg: rgba(40, 30, 80, 0.16);
 
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ac-bg: #121114;
-    --ac-surface: #1a181d;
-    --ac-surface-2: #221f26;
-    --ac-line: #2b2830;
-    --ac-ink: #f2eff6;
-    --ac-ink-2: #aba6b4;
-    --ac-ink-3: #716b7b;
-    --ac-on-brand: #16131c;
-    --ac-brand: #9384ff;
-    --ac-brand-2: #c08dff;
-    --ac-brand-soft: rgba(147, 132, 255, 0.15);
-    --ac-brand-line: rgba(147, 132, 255, 0.50);
-    --ac-ok: #52d49c;
-    --ac-warn: #f0a35c;
-    --ac-bad: #ff7b88;
-    --ac-shadow: rgba(0, 0, 0, 0.45);
-    --ac-shadow-lg: rgba(0, 0, 0, 0.60);
+/* ---------- 中性色（夜间） ---------- */
+html[data-theme="dark"] {
+  --ac-ink: #f2eff6;
+  --ac-ink-2: #aba6b4;
+  --ac-ink-3: #716b7b;
+  --ac-on-brand: #16131c;
+  --ac-ok: #52d49c;
+  --ac-warn: #f0a35c;
+  --ac-bad: #ff7b88;
+  --ac-shadow: rgba(0, 0, 0, 0.45);
+  --ac-shadow-lg: rgba(0, 0, 0, 0.60);
+  /* 兜底色（紫罗兰夜间） */
+  --ac-bg: #121114;
+  --ac-surface: #1a181d;
+  --ac-surface-2: #221f26;
+  --ac-line: #2b2830;
+  --ac-brand: #9384ff;
+  --ac-brand-2: #c08dff;
+  --ac-brand-soft: rgba(147, 132, 255, 0.15);
+  --ac-brand-line: rgba(147, 132, 255, 0.50);
 
-    color-scheme: dark;
-  }
+  color-scheme: dark;
+}
+
+/* ---------- 7 种配色 · 日间 ---------- */
+html[data-skin="violet"] {
+  --ac-brand: #6d5bff; --ac-brand-2: #9b5cf6;
+  --ac-brand-soft: rgba(109, 91, 255, 0.10); --ac-brand-line: rgba(109, 91, 255, 0.38);
+  --ac-bg: #f5f2ec; --ac-surface: #fffdf9; --ac-surface-2: #efebe3; --ac-line: #e2ddd3;
+}
+
+html[data-skin="ocean"] {
+  --ac-brand: #2b6cf0; --ac-brand-2: #11a5d9;
+  --ac-brand-soft: rgba(43, 108, 240, 0.10); --ac-brand-line: rgba(43, 108, 240, 0.38);
+  --ac-bg: #f1f4fa; --ac-surface: #fbfdff; --ac-surface-2: #e8eef8; --ac-line: #d9e2ef;
+}
+
+html[data-skin="teal"] {
+  --ac-brand: #0d9488; --ac-brand-2: #16b8a6;
+  --ac-brand-soft: rgba(13, 148, 136, 0.10); --ac-brand-line: rgba(13, 148, 136, 0.38);
+  --ac-bg: #eef5f3; --ac-surface: #fbfefd; --ac-surface-2: #e3efeb; --ac-line: #d2e3dc;
+}
+
+html[data-skin="forest"] {
+  --ac-brand: #2f9e44; --ac-brand-2: #74b816;
+  --ac-brand-soft: rgba(47, 158, 68, 0.10); --ac-brand-line: rgba(47, 158, 68, 0.36);
+  --ac-bg: #f2f5ee; --ac-surface: #fcfdf9; --ac-surface-2: #e8eede; --ac-line: #dae2cf;
+}
+
+html[data-skin="amber"] {
+  --ac-brand: #c26a05; --ac-brand-2: #e8960c;
+  --ac-brand-soft: rgba(194, 106, 5, 0.10); --ac-brand-line: rgba(194, 106, 5, 0.36);
+  --ac-bg: #f8f3ec; --ac-surface: #fffdf8; --ac-surface-2: #f1e9dc; --ac-line: #e5dbcb;
+}
+
+html[data-skin="rose"] {
+  --ac-brand: #d6336c; --ac-brand-2: #f06595;
+  --ac-brand-soft: rgba(214, 51, 108, 0.10); --ac-brand-line: rgba(214, 51, 108, 0.36);
+  --ac-bg: #f8f1f3; --ac-surface: #fffbfc; --ac-surface-2: #f2e6ea; --ac-line: #e7d5db;
+}
+
+html[data-skin="graphite"] {
+  --ac-brand: #495057; --ac-brand-2: #868e96;
+  --ac-brand-soft: rgba(73, 80, 87, 0.10); --ac-brand-line: rgba(73, 80, 87, 0.34);
+  --ac-bg: #f4f4f5; --ac-surface: #fdfdfe; --ac-surface-2: #ececed; --ac-line: #dedee2;
+}
+
+/* ---------- 7 种配色 · 夜间 ---------- */
+html[data-theme="dark"][data-skin="violet"] {
+  --ac-brand: #9384ff; --ac-brand-2: #c08dff;
+  --ac-brand-soft: rgba(147, 132, 255, 0.15); --ac-brand-line: rgba(147, 132, 255, 0.50);
+  --ac-bg: #121114; --ac-surface: #1a181d; --ac-surface-2: #221f26; --ac-line: #2b2830;
+}
+
+html[data-theme="dark"][data-skin="ocean"] {
+  --ac-brand: #6f9dff; --ac-brand-2: #45c6ee;
+  --ac-brand-soft: rgba(111, 157, 255, 0.16); --ac-brand-line: rgba(111, 157, 255, 0.50);
+  --ac-bg: #0f1319; --ac-surface: #161b23; --ac-surface-2: #1d242f; --ac-line: #272f3b;
+}
+
+html[data-theme="dark"][data-skin="teal"] {
+  --ac-brand: #2fd0bd; --ac-brand-2: #6ee7d4;
+  --ac-brand-soft: rgba(47, 208, 189, 0.16); --ac-brand-line: rgba(47, 208, 189, 0.48);
+  --ac-bg: #0e1514; --ac-surface: #141d1b; --ac-surface-2: #1b2725; --ac-line: #253431;
+}
+
+html[data-theme="dark"][data-skin="forest"] {
+  --ac-brand: #4ecb71; --ac-brand-2: #9ad94f;
+  --ac-brand-soft: rgba(78, 203, 113, 0.16); --ac-brand-line: rgba(78, 203, 113, 0.46);
+  --ac-bg: #101410; --ac-surface: #171c16; --ac-surface-2: #1e251c; --ac-line: #293226;
+}
+
+html[data-theme="dark"][data-skin="amber"] {
+  --ac-brand: #f5a524; --ac-brand-2: #ffc94d;
+  --ac-brand-soft: rgba(245, 165, 36, 0.16); --ac-brand-line: rgba(245, 165, 36, 0.46);
+  --ac-bg: #16130e; --ac-surface: #1d1913; --ac-surface-2: #25201a; --ac-line: #32291f;
+}
+
+html[data-theme="dark"][data-skin="rose"] {
+  --ac-brand: #ff7b9c; --ac-brand-2: #ffa6c4;
+  --ac-brand-soft: rgba(255, 123, 156, 0.16); --ac-brand-line: rgba(255, 123, 156, 0.46);
+  --ac-bg: #161114; --ac-surface: #1e171b; --ac-surface-2: #261e23; --ac-line: #332830;
+}
+
+html[data-theme="dark"][data-skin="graphite"] {
+  --ac-brand: #adb5bd; --ac-brand-2: #dee2e6;
+  --ac-brand-soft: rgba(173, 181, 189, 0.16); --ac-brand-line: rgba(173, 181, 189, 0.44);
+  --ac-bg: #111113; --ac-surface: #19191b; --ac-surface-2: #212124; --ac-line: #2c2c31;
 }
 
 * { box-sizing: border-box; }
@@ -86,12 +170,63 @@ body {
   animation: rail-in 280ms ease-out both;
 }
 
-/* 语言切换：贴在左栏右上角 */
+/* 左栏顶部：日夜切换 + 语言切换 */
+.rail__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+/* 图标按钮：日夜切换与 GitHub 链接共用 */
+.iconbtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ac-line);
+  background: var(--ac-surface);
+  color: var(--ac-ink-2);
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.iconbtn .icon { width: 16px; height: 16px; }
+
+.iconbtn:hover {
+  color: var(--ac-brand);
+  border-color: var(--ac-brand-line);
+  background: var(--ac-brand-soft);
+  transform: translateY(-1px);
+}
+
+.iconbtn:active { transform: translateY(0) scale(0.94); }
+
+.iconbtn--ghost {
+  width: 24px;
+  height: 24px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.iconbtn--ghost .icon { width: 14px; height: 14px; }
+.iconbtn--ghost:hover { background: var(--ac-brand-soft); }
+
+/* 日间显示月亮（点击切到夜间），夜间显示太阳 */
+.icon--sun { display: none; }
+html[data-theme="dark"] .icon--sun { display: block; }
+html[data-theme="dark"] .icon--moon { display: none; }
+
+/* 语言切换 */
 .lang {
   display: inline-flex;
-  align-self: flex-end;
   gap: 2px;
-  margin-bottom: 14px;
   padding: 2px;
   border-radius: 999px;
   background: var(--ac-surface);
@@ -184,24 +319,80 @@ body {
 
 .index__item:hover span { color: var(--ac-brand); }
 
-.rail__foot { margin-top: auto; }
+/* 配色选择：7 个色点 */
+.skins {
+  margin: 18px 0 0;
+}
+
+.skins__label {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ac-ink-3);
+}
+
+.skins__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.skin {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sw);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 3px var(--ac-shadow);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.skin:hover { transform: translateY(-2px) scale(1.08); }
+
+.skin.is-active {
+  box-shadow: 0 0 0 2px var(--ac-surface), 0 0 0 3.5px var(--ac-brand);
+}
+
+.skin[data-skin="violet"] { --sw: linear-gradient(135deg, #6d5bff, #9b5cf6); }
+.skin[data-skin="ocean"] { --sw: linear-gradient(135deg, #2b6cf0, #11a5d9); }
+.skin[data-skin="teal"] { --sw: linear-gradient(135deg, #0d9488, #16b8a6); }
+.skin[data-skin="forest"] { --sw: linear-gradient(135deg, #2f9e44, #74b816); }
+.skin[data-skin="amber"] { --sw: linear-gradient(135deg, #c26a05, #e8960c); }
+.skin[data-skin="rose"] { --sw: linear-gradient(135deg, #d6336c, #f06595); }
+.skin[data-skin="graphite"] { --sw: linear-gradient(135deg, #495057, #868e96); }
+
+.rail__foot { margin-top: auto; padding-top: 26px; }
 
 .rail__hint {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 12px;
   color: var(--ac-ink-2);
+}
+
+.rail__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .rail__version {
   margin: 0;
   font-size: 11px;
+  letter-spacing: 0.06em;
   color: var(--ac-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 右栏 ---------- */
 .content {
   overflow-y: auto;
-  padding: 22px 44px 56px;
+  padding: 26px 44px 56px;
   scrollbar-width: thin;
   scrollbar-color: var(--ac-line) transparent;
 }
@@ -209,30 +400,29 @@ body {
 .content::-webkit-scrollbar { width: 8px; }
 .content::-webkit-scrollbar-thumb { background: var(--ac-line); border-radius: 8px; }
 
-/* 保存状态条 */
+/* 保存状态：位于左栏底部 */
 .savebar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  margin: 0 0 8px;
-  font-size: 12px;
-  color: var(--ac-ink-2);
-  background: linear-gradient(var(--ac-bg) 70%, transparent);
+  gap: 7px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ac-ink-3);
+  transition: color 200ms ease;
 }
 
 .savebar__dot {
   width: 7px;
   height: 7px;
+  flex: none;
   border-radius: 50%;
   background: var(--ac-ink-3);
   transition: background-color 200ms ease, transform 200ms ease;
 }
 
+.savebar.is-saving { color: var(--ac-warn); }
 .savebar.is-saving .savebar__dot { background: var(--ac-warn); transform: scale(1.25); }
+.savebar.is-saved { color: var(--ac-ink-2); }
 .savebar.is-saved .savebar__dot { background: var(--ac-ok); transform: scale(1.15); }
 .savebar.is-failed { color: var(--ac-bad); }
 .savebar.is-failed .savebar__dot { background: var(--ac-bad); }

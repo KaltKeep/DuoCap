@@ -1,5 +1,5 @@
-//! 与系统交互的小功能：默认截图目录、打开文件夹、文件夹选择器、复制文本到剪贴板。
-//! 全部使用操作系统公开接口。
+//! 与系统交互的小功能：默认截图目录、打开文件夹、打开网址、读取系统主题、
+//! 文件夹选择器、复制文本到剪贴板。全部使用操作系统公开接口。
 
 use std::{io, path::{Path, PathBuf}};
 use windows::{
@@ -57,6 +57,47 @@ pub fn open_folder(path: &Path) -> io::Result<()> {
     } else {
         Ok(())
     }
+}
+
+/// 用系统默认浏览器打开网址。只接受 http/https，避免被当作本地程序执行
+pub fn open_url(url: &str) -> io::Result<()> {
+    use windows::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+    if !(url.starts_with("https://") || url.starts_with("http://")) || url.contains('"') || url.contains(' ') {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, i18n::tr("不是合法的网址", "Not a valid URL")));
+    }
+    let target = wide(url);
+    let verb = wide("open");
+    let code = unsafe { ShellExecuteW(None, PCWSTR(verb.as_ptr()), PCWSTR(target.as_ptr()), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
+    if code.0 as isize <= 32 {
+        Err(io::Error::new(io::ErrorKind::Other, i18n::tr("系统拒绝打开该网址", "The system refused to open this URL")))
+    } else {
+        Ok(())
+    }
+}
+
+/// 系统当前是否使用深色模式（设置 → 个性化 → 颜色 → 应用模式）
+pub fn prefers_dark() -> bool {
+    use windows::Win32::{
+        Foundation::ERROR_SUCCESS,
+        System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD},
+    };
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+    let name = wide("AppsUseLightTheme");
+    let mut value = 1u32;
+    let mut size = std::mem::size_of::<u32>() as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            PCWSTR(key.as_ptr()),
+            PCWSTR(name.as_ptr()),
+            RRF_RT_REG_DWORD,
+            None,
+            Some(&mut value as *mut u32 as *mut _),
+            Some(&mut size),
+        )
+    };
+    // 读取失败时按浅色处理；值为 0 表示深色
+    status == ERROR_SUCCESS && value == 0
 }
 
 /// 弹出系统的“选择文件夹”对话框（由用户主动点击触发），返回所选路径。
